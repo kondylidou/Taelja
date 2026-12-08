@@ -1,0 +1,190 @@
+Axiom 1:  ? [X] : (lives(X) & killed(X,agatha))
+Axiom 2:  lives(agatha), lives(butler), lives(charles)
+Axiom 3:  lives(X) => X = agatha \/ X = butler \/ X = charles
+Axiom 4:  killed(X,Y) => hates(X,Y)
+Axiom 5:  killed(X,Y) /\ richer(X,Y) => $false
+Axiom 6:  hates(agatha,X) /\ hates(charles,X) => $false
+Axiom 7:  X = butler \/ hates(agatha,X)
+Axiom 8:  richer(X,agatha) \/ hates(butler,X)
+Axiom 9:  hates(agatha,X) => hates(butler,X)
+Axiom 10: ! [X] : ? [Y] : ~hates(X,Y)
+Axiom 11: agatha = butler => $false
+
+% TODO check this direction instead of the obtain below
+Lemma 11.5: lives(sK0) and killed(sK0,agatha)
+  by sk (sK0) axiom 1
+
+obtain sK0 with lives(sK0) and killed(sK0,agatha)
+  by sk axiom 1
+obtain sK1 with hates(X,sK1(X)) => $false
+  by sk axiom 10
+
+Lemma 12: sK1(butler) = butler
+Proof:
+  have sK1(butler) = butler \/ hates(agatha,sK1(butler))
+    by axiom 7
+
+  {
+    assume hates(agatha,sK1(butler)):
+    have hates(agatha,sK1(butler))
+      by case
+    hence hates(butler,sK1(butler))
+      by axiom 9
+    hence $false
+      by obtain sK1
+  }
+
+  hence sK1(butler) = butler % TODO change the 'hence' syntax
+    by cases % TODO change
+
+% TODO as above
+Lemma 13: richer(butler,agatha)
+Proof:
+  have richer(butler,agatha) \/ hates(butler,butler)
+    by axiom 8
+
+  case hates(butler,butler):
+    have hates(butler,butler)
+      by case
+    hence hates(butler,sK1(butler))
+      by rw lemma 12 R->L
+    hence $false
+      by obtain sK1
+
+  hence richer(butler,agatha)
+    by cases
+
+Lemma 14: sK0 = agatha
+Proof:
+  have lives(sK0)
+    by obtain sK0 % TODO by lemma 11.5
+  hence sK0 = agatha \/ sK0 = butler \/ sK0 = charles
+    by axiom 3
+
+  case sK0 = butler:
+    have killed(sK0,agatha)
+      by obtain sK0
+    hence killed(butler,agatha)
+      by rw case
+     and richer(butler,agatha)
+      by lemma 13
+    hence $false
+      by axiom 5
+
+  case sK0 = charles:
+    have killed(sK0,agatha)
+      by obtain sK0
+    hence killed(charles,agatha)
+      by rw case
+    hence hates(charles,agatha)
+      by axiom 4
+     and hates(agatha,agatha)
+      by axiom 7 and axiom 11
+    hence $false
+      by axiom 6
+
+  hence sK0 = agatha
+    by cases
+
+Goal 1: killed(agatha,agatha)
+Proof:
+  have killed(sK0,agatha)
+    by obtain sK0
+  hence killed(agatha,agatha)
+    by rw lemma 14
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+VERSION 1: WITH A FLAG, CLOSED CASES AS LEMMAS
+
+Lemma 12: hates(agatha,sK1(butler)) => $false
+Proof:
+  have hates(agatha,sK1(butler))
+    by assumption
+  hence hates(butler,sK1(butler))
+    by axiom 9
+  hence $false
+    by obtain sK1
+
+Lemma 13: sK1(butler) = butler
+Proof:
+  have sK1(butler) = butler
+    by axiom 7 and lemma 12
+
+Lemma 14: hates(butler,butler) => $false
+Proof:
+  have hates(butler,butler)
+    by assumption
+  hence hates(butler,sK1(butler))
+    by rw lemma 13 R->L
+  hence $false
+    by obtain sK1
+
+Lemma 15: sK0 = butler => $false
+Proof:
+  have killed(sK0,agatha)
+    by obtain sK0
+  hence killed(butler,agatha)
+    by rw assumption
+   and richer(butler,agatha)
+    by axiom 8 and lemma 14
+  hence $false
+    by axiom 5
+
+Lemma 16: sK0 = charles => $false
+Proof:
+  have killed(sK0,agatha)
+    by obtain sK0
+  hence killed(charles,agatha)
+    by rw assumption
+  hence hates(charles,agatha)
+    by axiom 4
+   and hates(agatha,agatha)
+    by axiom 7 and axiom 11
+  hence $false
+    by axiom 6
+
+Lemma 17: sK0 = agatha
+Proof:
+  have lives(sK0)
+    by obtain sK0
+  hence sK0 = agatha \/ sK0 = butler \/ sK0 = charles
+    by axiom 3
+  hence sK0 = agatha
+    by lemma 15 and lemma 16
+
+Goal 1: killed(agatha,agatha)
+Proof:
+  have killed(sK0,agatha)
+    by obtain sK0
+  hence killed(agatha,agatha)
+    by rw lemma 17
+
+
+WHERE THE SPLITS ARE
+
+Four disjunctions are used, each with one case that stays open.
+- axiom 7 at agatha. The case agatha = butler closes in one step by
+  axiom 11, so it is inlined in both versions.
+- axiom 7 at sK1(butler). The hates case closes in two steps.
+- axiom 8 at butler. The hates case closes by a rewrite and one step.
+- axiom 3 at sK0. The butler and charles cases close in several steps.

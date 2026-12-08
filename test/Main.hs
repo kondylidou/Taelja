@@ -184,6 +184,15 @@ handcraftedNames =
   -- Uwe Waldmann's second example, clause 14 resolves with itself, and its
   -- proof needs u(X), a fact one step from its body atom r(X)
   , "test_lemma_self_resolution"
+  -- the axiom p and the goal p
+  , "fof_goal_is_axiom"
+  -- the axioms p and ~p and the goal q, which follows from $false. Vampire
+  -- refutes the axioms alone and leaves the conjecture out of its proof, so
+  -- the baseline has the conjecture and its negation added by hand
+  , "fof_contradictory_axioms"
+  -- the axiom ~p and the goal p => q. The hypothesis p contradicts the axiom,
+  -- so Vampire's own proof uses the conjecture and q follows from $false
+  , "fof_false_hypothesis"
   ]
 
 -- Vampire proofs of TPTP problems and worked examples.

@@ -1,0 +1,6 @@
+Axiom 1: p
+
+Goal 1: p
+Proof:
+  have p
+    by axiom 1
