@@ -21,6 +21,9 @@ import TaeljaVerify.Vampire.FofSkolemDefinition
 import TaeljaVerify.Vampire.FofExistentialGoals
 import TaeljaVerify.Vampire.TestSharedNonunit
 import TaeljaVerify.Vampire.TestLemmaSelfResolution
+import TaeljaVerify.Vampire.FofGoalIsAxiom
+import TaeljaVerify.Vampire.FofContradictoryAxioms
+import TaeljaVerify.Vampire.FofFalseHypothesis
 import TaeljaVerify.Vampire.Hen0093
 import TaeljaVerify.Vampire.Grp4511
 import TaeljaVerify.Vampire.Grp658p1

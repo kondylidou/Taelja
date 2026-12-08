@@ -1,0 +1,11 @@
+Axiom 1: p
+Axiom 2: p => $false
+
+Goal 1: q
+Proof:
+  have p
+    by axiom 1
+  hence $false
+    by axiom 2
+  hence q
+    by contradiction
