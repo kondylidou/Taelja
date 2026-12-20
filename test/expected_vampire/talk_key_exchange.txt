@@ -1,0 +1,48 @@
+Axiom 1: att(skC)
+Axiom 2: att(X) => att(pk(X))
+Axiom 3: att(pk(X)) => att(aenc(sign(k(X),skA),pk(X)))
+Axiom 4: att(aenc(X,pk(Y))) /\ att(Y) => att(X)
+Axiom 5: att(sign(X,Y)) => att(X)
+Axiom 6: att(pk(skB))
+Axiom 7: att(X) /\ att(Y) => att(aenc(X,Y))
+Axiom 8: att(aenc(sign(X,skA),pk(skB))) => att(senc(s,X))
+Axiom 9: att(senc(X,Y)) /\ att(Y) => att(X)
+
+Lemma 10: att(X) => att(sign(k(X),skA))
+Proof:
+  have att(X)
+    by assumption
+  hence att(pk(X))
+    by axiom 2
+  hence att(aenc(sign(k(X),skA),pk(X)))
+    by axiom 3
+   and att(X)
+    by assumption
+  hence att(sign(k(X),skA))
+    by axiom 4
+
+Lemma 11: att(k(skC))
+Proof:
+  have att(skC)
+    by axiom 1
+  hence att(sign(k(skC),skA))
+    by lemma 10
+  hence att(k(skC))
+    by axiom 5
+
+Goal 1: att(s)
+Proof:
+  have att(skC)
+    by axiom 1
+  hence att(sign(k(skC),skA))
+    by lemma 10
+   and att(pk(skB))
+    by axiom 6
+  hence att(aenc(sign(k(skC),skA),pk(skB)))
+    by axiom 7
+  hence att(senc(s,k(skC)))
+    by axiom 8
+   and att(k(skC))
+    by lemma 11
+  hence att(s)
+    by axiom 9

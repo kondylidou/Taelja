@@ -1,0 +1,14 @@
+Axiom 1: refill(X) = X
+Axiom 2: buys(geoff,refill(refill(monster)))
+Axiom 3: buys(geoff,X) => drinks(geoff,X)
+
+Goal 1: drinks(geoff,monster)
+Proof:
+  have buys(geoff,refill(refill(monster)))
+    by axiom 2
+  hence buys(geoff,refill(monster))
+    by rw axiom 1
+  hence buys(geoff,monster)
+    by rw axiom 1
+  hence drinks(geoff,monster)
+    by axiom 3

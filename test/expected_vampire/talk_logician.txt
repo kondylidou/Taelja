@@ -1,0 +1,15 @@
+Axiom 1: buys(geoff,monster)
+Axiom 2: logician(geoff)
+Axiom 3: buys(geoff,X) => drinks(geoff,X)
+Axiom 4: drinks(X,monster) /\ logician(X) => proves(X,theorem)
+
+Goal 1: proves(geoff,theorem)
+Proof:
+  have buys(geoff,monster)
+    by axiom 1
+  hence drinks(geoff,monster)
+    by axiom 3
+   and logician(geoff)
+    by axiom 2
+  hence proves(geoff,theorem)
+    by axiom 4

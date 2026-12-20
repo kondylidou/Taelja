@@ -1,27 +1,23 @@
 # Beyond Horn, a sketch
 
-A sketch of how the translation algorithm of the paper (Algorithms 1 to 3)
-extends from Horn clauses to all clauses. The worked example is
-`PUZ001+1_two_proofs.txt`. Nothing here is implemented.
+How the translation algorithm of the paper (Algorithms 1 to 3) extends from
+Horn clauses to all clauses. Nothing here is implemented. The example is
+`PUZ001+1.txt`, written by hand, with a Lean version `PUZ001+1.lean` that Lean
+accepts and a TPTP version `PUZ001+1.p` that GDV verifies.
+`PUZ001+1_two_proofs.txt` has two earlier versions.
 
-## Why Horn needs no cases
+## Idea
 
-A Horn clause is a rule `A1 /\ ... /\ Am => B`. Applied to facts it gives a
-fact, so every line of a proof is one atom. A clause with two positive
-literals, `A1 /\ ... /\ Am => B1 \/ B2`, gives a disjunction instead, and
-the proof has to argue by cases on it.
+A Horn clause `A1 /\ ... /\ Am => B` applied to facts gives a fact. A clause
+`A1 /\ ... /\ Am => B1 \/ ... \/ Bn` with `n >= 2` gives a disjunction, and
+the proof argues by cases on it.
 
-## Definitions
-
-A clause is `A1 /\ ... /\ Am => B1 \/ ... \/ Bn`.
-
-- An electron has `m = 0`. It may now be a disjunction.
-- A nucleus has `m >= 1`. Its head may be a disjunction.
-- A closing nucleus has `n = 0`. A goal nucleus comes from the negated
-  goal, and its body atoms are the goals. Any other one is a negative axiom.
-- `Units` holds atoms as before. Each entry also records the case
+- An electron has `m = 0` and may be a disjunction. A nucleus has `m >= 1`.
+- A nucleus with `n = 0` is a goal nucleus if it comes from the negated goal.
+  Its body atoms are then the goals. Otherwise it is a negative axiom.
+- `Units` holds atoms, as in the paper. Each entry also records the case
   assumptions its proof uses.
-- `Disj` holds the proved disjunctions, as ground instances under theta.
+- `Disj` holds the proved disjunctions, instantiated by theta.
 
 ## Algorithm
 
@@ -33,19 +29,17 @@ translate_proof(T):
 
 translate_branch(Units, Disj, Nuclei):
   loop
-    -- a step of Algorithm 1
     if some nucleus N = A1..Am => B1 \/ .. \/ Bn, first in position order,
        has not fired in this branch and
        has every Ai theta proved by find_elec_eq(Ai theta, Units):
-      block <- the blocks of the Ai, as in Algorithm 1, each followed by
-               its chain as "hence .. by rw .." lines
+      block <- the blocks of the Ai, as in Algorithm 1
       n = 0, N a goal nucleus:  return block, which proves the goals
       n = 0:                    return block . "hence $false by N"
-      n = 1:  add B1 theta' to Units,  "hence B1 theta' by N"
+      n = 1:  add B1 theta0' to Units,  "hence B1 theta0' by N"
       n >= 2: add (B1 \/ .. \/ Bn) theta to Disj,  "hence B1 \/ .. \/ Bn by N"
       continue
 
-    -- no step applies, so split
+    -- no nucleus can fire, so split
     drop from Disj every D with a disjunct that find_elec_eq proves
     pick D = B1 \/ .. \/ Bn in Disj
     for j = 1..n:
@@ -53,170 +47,179 @@ translate_branch(Units, Disj, Nuclei):
     return cases(D, block_1, .., block_n)
 
 find_elec_eq(A, Units):
-  if A follows from Units by equational reasoning,
-     an atom P being read as P = true:
-    return the unit that the chain starts from, and the chain
-  fail
+  try a direct match, then the recorded chains, as find_elec does
+  else decide by congruence closure whether A follows from Units,
+       reading an atom P as P = true
+  return the unit the chain starts from, and the chain
 ```
 
-`find_elec_eq` replaces `find_elec`. It works on the ground instances under
-theta, where congruence closure decides the question and gives the chain.
-It tries a direct match and the chains recorded in the input proof first.
 On a Horn proof `Disj` stays empty, no split happens, and the procedure
 behaves as Algorithm 1.
 
-A unit added in one case is passed only to the recursive calls below it, so
-a fact of one case is never used in another. The tableau paper needs the
-same care for its simplification rule (its Section 4.2).
+A fact proved in one case is passed only to the calls below it, never to
+another case.
 
-A branch ends with `$false` or with the goals of one goal nucleus. If the
-proof has one goal nucleus, the cases prove its goals. If it has several, or
-uses one at several instances, the cases prove the disjunction of what the
-branches reach.
+If every branch ends with `$false`, a last line proves each goal
+`by contradiction`. If the branches end in different goal nuclei, or in
+different instances of one, the cases prove only the disjunction of these
+goals.
 
 ### Fresh constants
 
-theta maps a variable that no inference binds to a fresh constant, and
-theta' turns such constants back into variables when a head is stored. A
-disjunction `p(c) \/ q(c)` with a fresh c holds for every c, but its cases
-do not. `forall x. (p(x) \/ q(x))` does not give `forall x. p(x)` or
-`forall x. q(x)`. So a constant shared by two disjuncts of a split stays a
-constant in the statement of the disjunction and inside its cases, and
-theta' must not turn it into a variable there. The simple rule is to keep
-every fresh constant that occurs in a case assumption. The tableau paper
-splits only on instances whose head atoms share no variable, which it calls
-pure, for the same reason (the soundness proof of its Split rule).
+theta maps a variable that no inference binds to a fresh constant, and the
+paper turns these constants back into variables. This is sound only if the
+constant occurs in no clause that was used, and a case assumption is now such
+a clause. From `p(c) \/ q(c)` for an arbitrary c we get neither
+`forall x. p(x)` nor `forall x. q(x)`. So a fresh constant that occurs in a
+case assumption stays a constant inside that case. It is printed as a
+variable of the lemma that the split proves, where it stands for a fixed
+element, as the variables of a Horn lemma do.
 
-### Rules that shape the output
+## Shape of the output
 
 ```
 hoist:     a step that uses no case assumption is made before the split.
 
-survivor:  if exactly one case Bk of D stays open, D proves Bk. Print the
-           closed cases, then
-             hence Bk  by cases
-           and continue with the steps of the open case, outside any case.
+closed:    a case that ends with $false is printed as a block
+             { assume Bj  ..  hence $false by N }
+           If it is closed at two places or more, it becomes a lemma
+             Bj => $false
 
 inline:    a closed case that is one step by a fact Fj, with no rewrite,
-           is not printed.
-           If all closed cases are like that, print
+           is not printed. If all closed cases are like that, print
              hence Bk  by D, F1, .., Fn
 
-closed:    a closed case that takes several steps is printed as a case
-           block that ends with $false. If the same case is closed at two
-           places or more, it becomes a lemma  Bj => $false, proved once
-           and cited like an Fj.
+survivor:  if one case Bk stays open, print the closed cases, then
+             thus Bk  by remaining case
+           and continue outside any case. If this proof of Bk uses no
+           outer case assumption, it is a lemma of its own.
+
+premises:  the body atom whose proof uses the case assumption comes first.
+           Algorithm 1 makes the proof of every later body atom a lemma,
+           unless it is a single citation or an inline step. Such a lemma
+           gets the case assumption as its body, Bj => Ai.
 ```
 
-`hoist` keeps a nucleus from firing once in every branch, so the output
-depends little on the order of the splits. It is the role of the zones in
-the redirection paper.
+A split with two or more open cases is printed with a block for each case. If
+it proves several goals, it is printed once per goal.
 
-With these rules the output is determined, and for the example it is
-version 2. The lemma in `closed` follows the paper's criterion for lemma
-introduction, a clause used at least twice. No case of the example is
-closed twice, so it has no such lemma. Version 1 of the example shows what
-a flag would give that makes every closed case a lemma.
+In the example, lemmas 13 to 15 come from `survivor` and
+`by axiom 6 and axiom 10` comes from `inline`. By `premises`, lemma 15 has
+`hates(charles,agatha)` before `hates(agatha,agatha)`, although axiom 5 has
+them in the other order.
 
-A split with two or more open cases is printed as a case block for every
-case. To avoid cases for such a split, a proof would need lines that state
-a disjunction and steps that replace one disjunct of it, as in Section 4.3
-of the redirection paper.
+## New lines of the format
 
-## Correctness
+| Line | Meaning | Reason |
+|---|---|---|
+| `Obtain 11: sK0 with ... by axiom 1` | names the Skolem symbols of an existential axiom | It is `obtain` in Lean and in Isar. It is no lemma, since it has no subproof and does not follow from the axiom. |
+| `fix x` | `x` is an arbitrary element, from the conjecture | It is `intro` in Lean and `fix` in Isar. |
+| `{ assume A ... }` | a case | The braces show where the assumption ends. |
+| `thus B` | closes a split, using the disjunction and the blocks | `hence` would continue from the `$false` of the last block. |
+| `by remaining case` | all other cases are refuted | `by cases` would suggest that every case proves B. |
 
-Soundness. Every step is a hyperresolution step, a rewrite by a unit or a
-case analysis on a proved disjunction. Generalizing a fresh constant is
-sound under the restriction above. The output rules only rearrange steps, and
-`survivor` is sound because D and the refuted disjuncts entail Bk.
+`Obtain` lines stand between the axioms and the lemmas, are numbered with them
+and are cited by number. Each introduces all Skolem symbols of its axiom, and
+a Skolem function as a function. It can then be used with its argument left
+open and rewritten inside.
 
-Completeness. Under theta the leaves of the proof tree are a finite set S
-of ground clauses, unsatisfiable with equality. Every branch is finite, as
-each nucleus fires at most once in it and each split removes a disjunction.
-Suppose a branch ends neither with `$false` nor with a goal nucleus. Let I
-make true exactly the ground atoms that follow by equational reasoning from
-the ground instances of the branch's units. Then I satisfies every clause
-of S.
+    Obtain 12: sK1 with hates(X,sK1(X)) => $false
+      by axiom 9
 
-- A unit electron is in the branch.
-- If all body atoms of a nucleus are true in I, `find_elec_eq` proved
-  them, so the nucleus fired. A closing nucleus did not fire. Otherwise its
-  head, an atom or a disjunction, was added.
-- A disjunction, given or added, was split, so one disjunct is a unit of
-  the branch, or it was dropped because a disjunct is true in I.
+`fix` is printed only for a constant of the conjecture that occurs in a
+hypothesis. The conjecture `! [X] : (h(X) => q(X))` gives
 
-So S has a model, a contradiction.
+    fix x
+    Axiom 1: h(x)
+    Goal 1: q(x)
 
-The correctness argument of the paper, with its label sets, does not carry
-over. Its first lemma, that the ancestors of a positive literal are all
-positive and form one set, fails once positive literals are factored or a
-clause has several of them. The position order is therefore only a
-preference here. It is not needed for correctness.
+Inside a block the case is cited `by assumption`, as in a Horn lemma. An
+`assume` line is also a premise of the next `hence`.
 
-The model argument is the one behind hyper tableaux. The general calculus,
-for clauses with variables and with ordering restrictions on the rewrites,
-is in Baumgartner, Pelzer and Furbach, The Hyper Tableaux Calculus with
-Equality (2008), sound by its Theorem 4.3 and complete by Theorem 4.5. It
-extends a branch by rewriting with the branch's positive unit equations and
-by splitting positive clauses. Its Section 3 notes that superposition
-between non-unit clauses is not needed, because of splitting. So chains
-rewrite by units only, as in the Horn format. Its prover also splits only
-when no other step applies, as the loop above does. That paper is about
-proof search. It does not treat the translation of a given proof.
+## Lean and TPTP output
 
-S is unsatisfiable because the input proof, instantiated by theta, is a
-ground refutation from S. This is the assumption of the paper's correctness
-theorem, and the implementation has to reconstruct theta, with the caveat
-stated in the paper's implementation section.
+| Line | Lean | TPTP |
+|---|---|---|
+| `Obtain` | `obtain` on the axiom, with `Classical.axiomOfChoice` for a function | a definition of the symbol, as now |
+| `fix`, hypotheses | `intro` | as now |
+| split | `rcases` | a step F inside case Bj is the formula `Bj => F` |
+
+Lean allows `obtain` and `intro` only inside a proof. So a lemma that uses a
+Skolem symbol, a fixed constant or a hypothesis becomes a `have` in the
+theorem of the goal. The other lemmas stay theorems.
+
+In TPTP every step then has status `thm`, and no assumption is discharged.
 
 ## Lemma introduction
 
-The paper turns a derived Horn clause that is used at least twice into a
-lemma, by translating its derivation with its variables as constants, its
-body atoms as assumptions and its negated head as the goal. This carries over. For a
-derived clause with several head atoms, each negated head atom is a goal
-nucleus of the sub-proof, and the lemma states their disjunction.
+The paper makes a derived Horn clause with a head a lemma if it is used at
+least twice. Two kinds of clauses are added.
 
-## Relation to proof redirection
+- A clause with several head atoms. Each negated head atom is a goal nucleus
+  of the sub-proof, and the lemma states their disjunction.
+- A clause without a head, which can be used twice once there are cases. The
+  lemma is `A1 /\ ... /\ Am => $false`.
 
-Blanchette et al., Semi-intelligible Isar Proofs from Machine-Generated
-Proofs, redirect a refutation by contraposition. A proved disjunction opens a
-case analysis (their Section 4.3), as here. They remove the nesting of a
-case analysis in which only one branch does any work, which `survivor` and
-`inline` do here for a split with one open case. They introduce Skolem
-symbols with `obtain` (Section 5.1), as the example does.
+## Correctness
 
-Redirection contraposes the inferences that depend on the negated goal, so
-its output may use a rule backwards and state a negative fact. The
-algorithm here uses rules forwards only. A backward step such as
+Soundness. Every step is a hyperresolution step, a rewrite by a unit or a case
+analysis on a proved disjunction. `survivor` is sound because D and the
+refuted cases entail Bk.
 
-    have ~hates(butler,sK1(butler))
-    hence ~hates(agatha,sK1(butler))   by axiom 9
+Completeness. Let S be the leaves of the proof tree under theta. S is a finite
+set of ground clauses, and it is unsatisfiable because the input proof under
+theta is a ground refutation of it, as the paper's theorem assumes. Every
+branch is finite, since a nucleus fires at most once in it and a split removes
+a disjunction. Suppose a branch ends neither with `$false` nor with a goal
+nucleus. Let I make true exactly the ground atoms that follow from the
+branch's units by equational reasoning. Then I satisfies S.
 
-appears here as a split whose other case closes (lemma 12 of the example).
+- A unit electron is in the branch.
+- A nucleus whose body is true in I has fired, so its head was added. It was
+  not a nucleus with `n = 0`, since that would have ended the branch.
+- A disjunction was split, so one disjunct is a unit of the branch, or it was
+  dropped because a disjunct is true in I.
 
-## Relation to expansion proofs
+So S has a model, a contradiction.
 
-GAPT (Ebner et al., cited in the paper's related work) rebuilds a readable
-proof from the ground instances a prover used, by a tableau-style search.
-The sketch does the same with the instances theta gives, restricted to
-forward steps and splits, and keeps the lemma and chain structure of the
-Horn format.
+The label sets of the paper's proof do not carry over. Its first lemma, that a
+positive literal has one set of labels, all positive, fails once positive
+literals are factored. The position order is therefore only a preference.
+
+## Related work
+
+- Baumgartner, Pelzer and Furbach, The Hyper Tableaux Calculus with Equality
+  (2008). The argument above is the one behind hyper tableaux. They too
+  rewrite by units only and split only when no other step applies. They split
+  only instances whose head atoms share no variable, for the reason given
+  under fresh constants. The paper is about proof search, not about
+  translating a given proof.
+- Blanchette et al., Semi-intelligible Isar Proofs from Machine-Generated
+  Proofs. They contrapose the steps that depend on the negated goal, so a rule
+  may be used backwards, as in `~hates(butler,c)`, hence `~hates(agatha,c)`.
+  Here rules are used forwards only, and such a step is a split with a closed
+  case (lemma 13). Case analysis (Section 4.3), `obtain` (5.1) and `fix` (5.2)
+  are as here, and `hoist` plays the role of their zones.
+- GAPT (Ebner et al.) rebuilds a proof from the ground instances a prover
+  used, by a tableau-style search. This sketch does so with the instances of
+  theta, and keeps the lemmas and chains of the Horn format.
 
 ## Open points
 
-- Whether to offer version 1 as a flag. The algorithm prints version 2.
-- A lemma `Bj => $false` is proved by assuming Bj and deriving `$false`.
-  The proof as a whole is direct, but such a lemma is a small proof by
-  contradiction.
-- The chains that congruence closure returns may be less readable than the
-  ones the prover recorded.
-- Size. Without `hoist` a nucleus may fire in many branches, and even with
-  it a tableau can be exponentially larger than a resolution proof.
-- Several goal nuclei or goal instances give a disjunction of goals. A
-  clause of the negated conjecture with a positive literal is a hypothesis
-  and is listed with the axioms, as now.
-- Provers name subformulas when they clausify a non-Horn problem. The new
-  predicate symbols and their defining clauses would appear as axioms.
-- Format. `case` blocks, `by case`, `by cases`, the `inline` step, `obtain`
-  and constants fixed for a split, in the text, Lean and TPTP output.
+- Factoring. Taelja refuses factoring and equality factoring now, and they
+  have to be read to reconstruct theta. In a random sample of 200 TPTP
+  problems (100 unsatisfiable non-Horn CNF, 100 FOF theorems outside our Horn
+  set, 5 s each), 9 of Vampire's 107 proofs and 5 of E's 88 use them.
+- AVATAR stays off, since its proofs end in a SAT refutation that gives no
+  theta directly. With it Vampire solves 117 of the sample instead of 107.
+- Size. Even with `hoist`, the output can be exponentially larger than the
+  input proof.
+- Chains from congruence closure may be less readable than recorded ones.
+- Provers name subformulas when they clausify. The new predicate symbols and
+  their clauses would appear as axioms.
+- In Lean, a goal theorem that holds many lemmas may be slow to check, and
+  several goals that use one Skolem symbol have to share its `obtain`.
+- A fresh constant in a split with several open cases inside a goal has no
+  lemma whose variable it could be.
+- A flag could make every closed case a lemma, as in version 1 of the earlier
+  example.

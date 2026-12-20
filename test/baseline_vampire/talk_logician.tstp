@@ -1,0 +1,71 @@
+% Running in auto input_syntax mode. Trying TPTP
+% Refutation found. Thanks to Tanya!
+% SZS status Theorem for talk_logician
+% SZS output start Proof for talk_logician
+fof(f1,axiom,(
+  logician(geoff)),
+  file('talk_logician.p',unknown)).
+fof(f2,axiom,(
+  buys(geoff,monster)),
+  file('talk_logician.p',unknown)).
+fof(f3,conjecture,(
+  proves(geoff,theorem)),
+  file('talk_logician.p',unknown)).
+fof(f4,negated_conjecture,(
+  ~proves(geoff,theorem)),
+  inference(negated_conjecture,[status(cth)],[f3])).
+fof(f5,axiom,(
+  ! [X0] : (buys(geoff,X0) => drinks(geoff,X0))),
+  file('talk_logician.p',unknown)).
+fof(f6,axiom,(
+  ! [X0] : ((drinks(X0,monster) & logician(X0)) => proves(X0,theorem))),
+  file('talk_logician.p',unknown)).
+fof(f7,plain,(
+  ~proves(geoff,theorem)),
+  inference(flattening,[],[f4])).
+fof(f8,plain,(
+  ! [X0] : (drinks(geoff,X0) | ~buys(geoff,X0))),
+  inference(ennf_transformation,[],[f5])).
+fof(f9,plain,(
+  ! [X0] : (proves(X0,theorem) | (~drinks(X0,monster) | ~logician(X0)))),
+  inference(ennf_transformation,[],[f6])).
+fof(f10,plain,(
+  ! [X0] : (proves(X0,theorem) | ~drinks(X0,monster) | ~logician(X0))),
+  inference(flattening,[],[f9])).
+fof(f11,plain,(
+  logician(geoff)),
+  inference(cnf_transformation,[],[f1])).
+fof(f12,plain,(
+  buys(geoff,monster)),
+  inference(cnf_transformation,[],[f2])).
+fof(f13,plain,(
+  ~proves(geoff,theorem)),
+  inference(cnf_transformation,[],[f7])).
+fof(f14,plain,(
+  ( ! [X0] : (drinks(geoff,X0) | ~buys(geoff,X0)) )),
+  inference(cnf_transformation,[],[f8])).
+fof(f15,plain,(
+  ( ! [X0] : (~drinks(X0,monster) | proves(X0,theorem) | ~logician(X0)) )),
+  inference(cnf_transformation,[],[f10])).
+fof(f16,plain,(
+  proves(geoff,theorem) | ~logician(geoff) | ~buys(geoff,monster)),
+  inference(resolution,[],[f15,f14])).
+fof(f17,plain,(
+  ~logician(geoff) | ~buys(geoff,monster)),
+  inference(forward_subsumption_resolution,[],[f16,f13])).
+fof(f18,plain,(
+  ~buys(geoff,monster)),
+  inference(forward_subsumption_resolution,[],[f17,f11])).
+fof(f19,plain,(
+  $false),
+  inference(forward_subsumption_resolution,[],[f18,f12])).
+% SZS output end Proof for talk_logician
+% ------------------------------
+% Version: Vampire 5.0.1 (Release build, commit 1b13eaf on 2026-01-18 12:14:50 +0000)
+% Linked with Z3 4.14.0.0 3c47fd96cf5645d0c42b2c819d9e9a84380aa721 NOTFOUND
+% CaDiCaL version: 2.1.3
+% Termination reason: Refutation
+% Time elapsed: 0.0000 s
+% Peak memory usage: 7 MB
+% ------------------------------
+% ------------------------------

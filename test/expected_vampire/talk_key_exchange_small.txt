@@ -1,0 +1,17 @@
+Axiom 1: att(kc)
+Axiom 2: att(X) => att(aenc(X,pkb))
+Axiom 3: att(aenc(X,pkb)) => att(senc(s,X))
+Axiom 4: att(senc(X,Y)) /\ att(Y) => att(X)
+
+Goal 1: att(s)
+Proof:
+  have att(kc)
+    by axiom 1
+  hence att(aenc(kc,pkb))
+    by axiom 2
+  hence att(senc(s,kc))
+    by axiom 3
+   and att(kc)
+    by axiom 1
+  hence att(s)
+    by axiom 4

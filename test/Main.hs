@@ -281,6 +281,21 @@ vampireBenchmarkNames =
   -- the running example of the PhD defense slides, James the cat, proved by
   -- Vampire with --selection 2 as the slides show
   , "defense_example"
+  -- the opening example of the talk slides, Geoff the logician, proved by
+  -- Vampire with --selection 2 as the slides show
+  , "talk_logician"
+  -- a shorter variant with an equation, where Geoff buys a refill of a refill
+  -- and Vampire rewrites the nested refills by demodulation
+  , "talk_equality"
+  -- a simplified Denning-Sacco key exchange whose direct proof is the attack,
+  -- with a Horn clause lemma
+  , "talk_key_exchange"
+  -- the case study of the talk slides, a key exchange without authentication
+  -- whose direct proof is the attack
+  , "talk_key_exchange_small"
+  -- the running example of the algorithm part of the talk slides, where a
+  -- rewritten equation used twice becomes a lemma
+  , "talk_algorithm"
   ]
 
 -- The E proofs.

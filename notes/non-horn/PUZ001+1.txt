@@ -1,0 +1,84 @@
+Axiom 1: ? X. lives(X) /\ killed(X,agatha)
+Axiom 2: lives(X) => X = agatha \/ X = butler \/ X = charles
+Axiom 3: killed(X,Y) => hates(X,Y)
+Axiom 4: killed(X,Y) /\ richer(X,Y) => $false
+Axiom 5: hates(agatha,X) /\ hates(charles,X) => $false
+Axiom 6: X = butler \/ hates(agatha,X)
+Axiom 7: richer(X,agatha) \/ hates(butler,X)
+Axiom 8: hates(agatha,X) => hates(butler,X)
+Axiom 9: ? Y. (hates(X,Y) => $false)
+Axiom 10: agatha = butler => $false % TODO we dont need the Horn syntax anymore
+
+Obtain 11: sK0 with/where lives(sK0) /\ killed(sK0,agatha)  % we can debate with JB
+  by axiom 1
+
+Obtain 12: sK1 with hates(X,sK1(X)) => $false
+  by axiom 9
+
+Lemma 13: sK1(butler) = butler
+Proof:
+  have sK1(butler) = butler \/ hates(agatha,sK1(butler))
+    by axiom 6
+  {
+    assume hates(agatha,sK1(butler))
+    hence hates(butler,sK1(butler))
+      by axiom 8
+    hence $false
+      by obtain 12
+  }
+  thus sK1(butler) = butler
+    by line 20 and block 22-28 together we conclude line 29   % TODO fix syntax here
+
+Lemma 14: richer(butler,agatha)
+Proof:
+  have richer(butler,agatha) \/ hates(butler,butler)
+    by axiom 7
+  {
+    assume hates(butler,butler)
+    hence hates(butler,sK1(butler))
+      by rw lemma 13 R->L
+    hence $false
+      by obtain 12
+  }
+  thus richer(butler,agatha)
+    by remaining case
+
+Lemma 15: sK0 = agatha
+Proof:
+  have lives(sK0)
+    by obtain 11
+  hence sK0 = agatha \/ sK0 = butler \/ sK0 = charles
+    by axiom 2
+  {
+    assume sK0 = butler
+    have killed(sK0,agatha)
+      by obtain 11
+    hence killed(butler,agatha)
+      by rw assumption
+     and richer(butler,agatha)
+      by lemma 14
+    hence $false  % TODO instad of this can we say hence sk0 = agatha?
+      by axiom 4
+  }
+  {
+    assume sK0 = charles
+    have killed(sK0,agatha)
+      by obtain 11
+    hence killed(charles,agatha)
+      by rw assumption
+    hence hates(charles,agatha)
+      by axiom 3
+     and hates(agatha,agatha)
+      by axiom 6 and axiom 10 % TODO to think about LK
+    hence $false % TODO instad of this can we say hence sk0 = agatha?
+      by axiom 5
+  }
+  thus sK0 = agatha
+    by remaining case
+
+Goal 1: killed(agatha,agatha)
+Proof:
+  have killed(sK0,agatha)
+    by obtain 11
+  hence killed(agatha,agatha)
+    by rw lemma 15

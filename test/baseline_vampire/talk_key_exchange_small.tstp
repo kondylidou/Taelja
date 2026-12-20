@@ -1,0 +1,77 @@
+% Running in auto input_syntax mode. Trying TPTP
+% Refutation found. Thanks to Tanya!
+% SZS status Theorem for talk_key_exchange_small
+% SZS output start Proof for talk_key_exchange_small
+fof(f1,axiom,(
+  att(kc)),
+  file('talk_key_exchange_small.p',unknown)).
+fof(f2,axiom,(
+  ! [X0] : (att(X0) => att(aenc(X0,pkb)))),
+  file('talk_key_exchange_small.p',unknown)).
+fof(f3,axiom,(
+  ! [X0] : (att(aenc(X0,pkb)) => att(senc(s,X0)))),
+  file('talk_key_exchange_small.p',unknown)).
+fof(f4,axiom,(
+  ! [X0,X1] : ((att(senc(X0,X1)) & att(X1)) => att(X0))),
+  file('talk_key_exchange_small.p',unknown)).
+fof(f5,conjecture,(
+  att(s)),
+  file('talk_key_exchange_small.p',unknown)).
+fof(f6,negated_conjecture,(
+  ~att(s)),
+  inference(negated_conjecture,[status(cth)],[f5])).
+fof(f7,plain,(
+  ~att(s)),
+  inference(flattening,[],[f6])).
+fof(f8,plain,(
+  ! [X0] : (att(aenc(X0,pkb)) | ~att(X0))),
+  inference(ennf_transformation,[],[f2])).
+fof(f9,plain,(
+  ! [X0] : (att(senc(s,X0)) | ~att(aenc(X0,pkb)))),
+  inference(ennf_transformation,[],[f3])).
+fof(f10,plain,(
+  ! [X0,X1] : (att(X0) | (~att(senc(X0,X1)) | ~att(X1)))),
+  inference(ennf_transformation,[],[f4])).
+fof(f11,plain,(
+  ! [X0,X1] : (att(X0) | ~att(senc(X0,X1)) | ~att(X1))),
+  inference(flattening,[],[f10])).
+fof(f12,plain,(
+  att(kc)),
+  inference(cnf_transformation,[],[f1])).
+fof(f13,plain,(
+  ( ! [X0] : (att(aenc(X0,pkb)) | ~att(X0)) )),
+  inference(cnf_transformation,[],[f8])).
+fof(f14,plain,(
+  ( ! [X0] : (~att(aenc(X0,pkb)) | att(senc(s,X0))) )),
+  inference(cnf_transformation,[],[f9])).
+fof(f15,plain,(
+  ( ! [X0,X1] : (~att(senc(X0,X1)) | att(X0) | ~att(X1)) )),
+  inference(cnf_transformation,[],[f11])).
+fof(f16,plain,(
+  ~att(s)),
+  inference(cnf_transformation,[],[f7])).
+fof(f17,plain,(
+  ( ! [X0] : (att(senc(s,X0)) | ~att(X0)) )),
+  inference(resolution,[],[f14,f13])).
+fof(f18,plain,(
+  ( ! [X0] : (att(s) | ~att(X0) | ~att(X0)) )),
+  inference(resolution,[],[f15,f17])).
+fof(f19,plain,(
+  ( ! [X0] : (att(s) | ~att(X0)) )),
+  inference(duplicate_literal_removal,[],[f18])).
+fof(f20,plain,(
+  ( ! [X0] : (~att(X0)) )),
+  inference(forward_subsumption_resolution,[],[f19,f16])).
+fof(f21,plain,(
+  $false),
+  inference(resolution,[],[f20,f12])).
+% SZS output end Proof for talk_key_exchange_small
+% ------------------------------
+% Version: Vampire 5.0.1 (Release build, commit 1b13eaf on 2026-01-18 12:14:50 +0000)
+% Linked with Z3 4.14.0.0 3c47fd96cf5645d0c42b2c819d9e9a84380aa721 NOTFOUND
+% CaDiCaL version: 2.1.3
+% Termination reason: Refutation
+% Time elapsed: 0.001 s
+% Peak memory usage: 7 MB
+% ------------------------------
+% ------------------------------
