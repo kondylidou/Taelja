@@ -88,6 +88,7 @@ import TaeljaVerify.Vampire.TalkEquality
 import TaeljaVerify.Vampire.TalkKeyExchange
 import TaeljaVerify.Vampire.TalkKeyExchangeSmall
 import TaeljaVerify.Vampire.TalkAlgorithm
+import TaeljaVerify.Vampire.PaperEquationalChain
 import TaeljaVerify.E.Grp0015
 import TaeljaVerify.E.Grp1171
 import TaeljaVerify.E.Syn973p1

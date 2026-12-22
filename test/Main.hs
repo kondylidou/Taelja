@@ -296,6 +296,9 @@ vampireBenchmarkNames =
   -- the running example of the algorithm part of the talk slides, where a
   -- rewritten equation used twice becomes a lemma
   , "talk_algorithm"
+  -- the first example of the paper, where a goal that is an axiom continued
+  -- by rewrites only is printed as one equality chain
+  , "paper_equational_chain"
   ]
 
 -- The E proofs.

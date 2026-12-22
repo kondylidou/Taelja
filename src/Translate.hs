@@ -195,8 +195,8 @@ translateWithLemmas debug (T.TSTP _ units0) = do
 -- The finishing passes over the translated proof, run right to left. Unused
 -- lemmas are dropped early, so they are neither generalized nor checked.
 finalize :: StructuredProof -> StructuredProof
-finalize = checkBlockEnds . checkChains . cutChainLoops . generalizeGoals . cutDetours . skolemWitnesses
-         . dropUnusedLemmas . falsumGoalForNegation
+finalize = checkBlockEnds . checkChains . cutChainLoops . generalizeGoals . chainRewriteBlocks . cutDetours
+         . skolemWitnesses . dropUnusedLemmas . falsumGoalForNegation
 
 -- A conjecture concluding a negation is proved by deriving $false from the
 -- negated formula, so that derivation is the only goal.
@@ -236,9 +236,7 @@ checkChains sp = case [ (n, nm, shown) | (n, blk) <- blocks, (nm, shown) <- take
   where
     blocks = [ (n, b) | (n, _, b) <- lemmas sp ]
           ++ [ ("goal " ++ show i, b) | (i, (_, b)) <- zip [1 :: Int ..] (goals sp) ]
-    stated = Map.fromList $
-      [ (n, (a, b)) | AUnit n (Eq a b) <- axioms sp ]
-      ++ [ (n, (a, b)) | (n, Clause [] (Just (Eq a b)), _) <- lemmas sp ]
+    stated = statedEquations sp
     unjustified (EqChain start steps) =
       [ (rwName rw, ppLiteral (Eq prev cur))
       | ((rw, cur), prev) <- zip steps (start : map snd steps)
@@ -255,6 +253,30 @@ checkChains sp = case [ (n, nm, shown) | (n, blk) <- blocks, (nm, shown) <- take
     stated' (Have l _)  = Just l
     stated' (Hence l _) = Just l
     stated' (And _ _)   = Nothing
+
+-- The unit equations a step can cite, by name.
+statedEquations :: StructuredProof -> Map.Map String (Term, Term)
+statedEquations sp = Map.fromList $
+  [ (n, (a, b)) | AUnit n (Eq a b) <- axioms sp ]
+  ++ [ (n, (a, b)) | (n, Clause [] (Just (Eq a b)), _) <- lemmas sp ]
+
+-- A block that cites a unit equation and then only rewrites it is an equality
+-- chain written out. It is printed as that chain, which leads from one side
+-- of the last line over the cited equation to the other side.
+chainRewriteBlocks :: StructuredProof -> StructuredProof
+chainRewriteBlocks sp = sp { lemmas = [ (n, l, chain b) | (n, l, b) <- lemmas sp ]
+                           , goals  = [ (l, chain b) | (l, b) <- goals sp ] }
+  where
+    stated = statedEquations sp
+    chain (HaveHence (Have e@(Eq s t) nm Seq.:<| rest))
+      | Just eq <- Map.lookup nm stated
+      , Just rws@(_ : _) <- mapM rewrite (toList rest)
+      , let cite = RwStep nm eq (if chainStepJustified LR eq s t then LR else RL)
+            back = reverse [ rw { rwDir = flipDir (rwDir rw) } | (rw, _) <- rws ]
+      , Just (start, steps) <- splitChain (reverse (e : map snd rws) ++ [Eq t t]) (back ++ [cite]) = EqChain start steps
+    chain b = b
+    rewrite (Hence e@(Eq _ _) (ByRw nm d)) = (\eq -> (RwStep nm eq d, e)) <$> Map.lookup nm stated
+    rewrite _                              = Nothing
 
 -- Cuts the loops of every equality chain. Once the blocks state variables in
 -- place of Theorem 1's fresh constants, two terms of a chain may be equal, and
