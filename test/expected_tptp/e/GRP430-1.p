@@ -63,6 +63,6 @@ fof(s39, plain, ! [X] : inverse(inverse(X)) = multiply(X,inverse(multiply(X,inve
 fof(lemma_23, lemma, ! [X] : inverse(inverse(X)) = X, inference(rewrite, [status(thm)], [lemma_18, s39])).
 fof(s40, plain, ! [X,Y] : multiply(X,inverse(X)) = multiply(inverse(Y),inverse(inverse(Y))), inference(instantiate, [status(thm)], [lemma_6])).
 fof(lemma_24, lemma, ! [X,Y] : multiply(X,inverse(X)) = multiply(inverse(Y),Y), inference(rewrite, [status(thm)], [lemma_23, s40])).
-fof(s41, plain, ! [X] : multiply(X,inverse(X)) = multiply(inverse(b1),b1), inference(instantiate, [status(thm)], [lemma_24])).
+fof(s41, plain, ! [X] : multiply(inverse(a1),a1) = multiply(X,inverse(X)), inference(instantiate, [status(thm)], [lemma_24])).
 fof(goal_1, theorem, multiply(inverse(a1),a1) = multiply(inverse(b1),b1), inference(rewrite, [status(thm)], [lemma_24, s41])).
 % SZS output end Proof

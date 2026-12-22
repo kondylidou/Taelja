@@ -175,8 +175,7 @@ theorem taelja_lemma24 : ∀ (x y : α), multiply x (inverse x) = multiply (inve
 -- Goal 1
 theorem taelja_goal1 : multiply (inverse a1) a1 = multiply (inverse b1) b1 := by
   have x : α := taelja_elem
-  have h1 : multiply x (inverse x) = multiply (inverse b1) b1 := taelja_lemma24 x b1
-  have h2 : multiply (inverse a1) a1 = multiply (inverse b1) b1 := Eq.mp (congrArg (fun t : α => t = multiply (inverse b1) b1) (taelja_lemma24 x a1)) h1
-  exact h2
+  calc multiply (inverse a1) a1 = multiply x (inverse x) := Eq.symm (taelja_lemma24 x a1)
+      _ = multiply (inverse b1) b1 := taelja_lemma24 x b1
 
 end EGrp4301

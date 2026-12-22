@@ -24,9 +24,8 @@ axiom ax3 : ∀ (x y z : α), compose x (compose a b) = y → compose z (compose
 
 -- Lemma 4
 theorem taelja_lemma4 : compose g (compose a b) = compose (compose h a) b := by
-  have h1 : compose g (compose a b) = compose (compose g a) b := ax1 g a b
-  have h2 : compose g (compose a b) = compose (compose h a) b := Eq.mp (congrArg (fun t : α => compose g (compose a b) = compose t b) (Eq.symm (ax2))) h1
-  exact h2
+  calc compose g (compose a b) = compose (compose g a) b := ax1 g a b
+      _ = compose (compose h a) b := congrArg (fun t : α => compose t b) (Eq.symm (ax2))
 
 -- Goal 1
 theorem taelja_goal1 : g = h := by

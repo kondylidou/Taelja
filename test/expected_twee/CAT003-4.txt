@@ -4,10 +4,11 @@ Axiom 3: compose(A,compose(a,b)) = B /\ compose(C,compose(a,b)) = B => A = C
 
 Lemma 4: compose(g,compose(a,b)) = compose(compose(h,a),b)
 Proof:
-  have compose(g,compose(a,b)) = compose(compose(g,a),b)
-    by axiom 1
-  hence compose(g,compose(a,b)) = compose(compose(h,a),b)
-    by rw axiom 2 R->L
+  compose(g,compose(a,b))
+= { by axiom 1 }
+  compose(compose(g,a),b)
+= { by axiom 2 R->L }
+  compose(compose(h,a),b)
 
 Goal 1: g = h
 Proof:
