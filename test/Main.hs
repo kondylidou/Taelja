@@ -281,6 +281,9 @@ vampireBenchmarkNames =
   -- the running example of the PhD defense slides, James the cat, proved by
   -- Vampire with --selection 2 as the slides show
   , "defense_example"
+  -- the first example of the paper, where a goal that is an axiom continued
+  -- by rewrites only is printed as one equality chain
+  , "paper_equational_chain"
   ]
 
 -- The E proofs.

@@ -1,0 +1,14 @@
+Axiom 1: f(X) = X
+Axiom 2: g(X) = f(X)
+
+Goal 1: g(g(a)) = a
+Proof:
+  g(g(a))
+= { by axiom 2 }
+  f(g(a))
+= { by axiom 2 }
+  f(f(a))
+= { by axiom 1 }
+  f(a)
+= { by axiom 1 }
+  a
