@@ -36,7 +36,8 @@ Proof:
 
 Goal 1: multiply(inverse(a1),a1) = multiply(inverse(b1),b1)
 Proof:
-  have multiply(inverse(a1),a1) = divide(X,X)
-    by lemma 6
-  hence multiply(inverse(a1),a1) = multiply(inverse(b1),b1)
-    by rw lemma 6
+  multiply(inverse(a1),a1)
+= { by lemma 6 R->L }
+  divide(X,X)
+= { by lemma 6 }
+  multiply(inverse(b1),b1)

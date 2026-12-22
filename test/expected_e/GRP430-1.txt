@@ -220,7 +220,8 @@ Proof:
 
 Goal 1: multiply(inverse(a1),a1) = multiply(inverse(b1),b1)
 Proof:
-  have multiply(X,inverse(X)) = multiply(inverse(b1),b1)
-    by lemma 24
-  hence multiply(inverse(a1),a1) = multiply(inverse(b1),b1)
-    by rw lemma 24
+  multiply(inverse(a1),a1)
+= { by lemma 24 R->L }
+  multiply(X,inverse(X))
+= { by lemma 24 }
+  multiply(inverse(b1),b1)

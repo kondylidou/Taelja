@@ -17,10 +17,6 @@ axiom ax1 : ∀ (x y : α), f x = g y
 -- Goal 1
 theorem taelja_goal1 : ∀ (x y : α), f (f x) = f (g y) := by
   intro x y
-  have z : α := taelja_elem
-  have h1 : f (g y) = g z := ax1 (g y) z
-  have h2 : f (g y) = f (g y) := Eq.mp (congrArg (fun t : α => f (g y) = t) (Eq.symm (ax1 (g y) z))) h1
-  have h3 : f (f x) = f (g y) := Eq.mp (congrArg (fun t : α => f t = f (g y)) (Eq.symm (ax1 x y))) h2
-  exact h3
+  calc f (f x) = f (g y) := congrArg (fun t : α => f t) (ax1 x y)
 
 end VampireSyn080p1
